@@ -62,7 +62,7 @@ const octants = {
     "display": "Swamp",
     "name": "Costly Quagmires",
     "color": "#567A37",
-    "edge": "#7E22CE",
+    "edge": "#705080",
     "desc": "Low impact · not easy · dependent"
   }
 };
