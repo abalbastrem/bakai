@@ -20,10 +20,20 @@
     .pill { display:inline-block; margin: 0 8px 8px 0; padding:6px 10px; border-radius:999px; font-size:12px; border:1px solid var(--border); background:#fff; }
     .section-title { margin:18px 0 10px; font-size:16px; font-weight:700; }
     .legend-item { display:flex; align-items:flex-start; gap:10px; margin:10px 0; font-size:13px; color:var(--muted); }
-    .category-button { width:100%; text-align:left; font-family:inherit; background:transparent; border:1px solid transparent; border-radius:8px; padding:7px 8px; margin:2px 0; cursor:pointer; }
+    .category-button { width:100%; text-align:left; font-family:inherit; background:transparent; border:1px solid transparent; border-radius:8px; padding:7px 8px; margin:2px 0; cursor:default; }
     .category-button.is-highlighted { background:#f1f5f9; border-color:#cbd5e1; }
-    .category-button[aria-pressed="true"] { border-color:#64748b; }
     .category-button:focus-visible { outline:2px solid #64748b; outline-offset:2px; }
+    .issue-inspector { border-bottom:1px solid #cbd5e1; padding-bottom:16px; margin-bottom:16px; overflow-wrap:anywhere; }
+    .inspector-header { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+    .inspector-header h2 { font-size:18px; margin:0; }
+    #clear-issue { border:1px solid #cbd5e1; background:#fff; border-radius:6px; padding:5px 9px; cursor:pointer; color:var(--text); }
+    #issue-detail h3 { font-size:16px; margin:12px 0 6px; }
+    .detail-category { font-size:13px; color:var(--muted); }
+    .issue-metrics { display:grid; grid-template-columns:1fr 1fr; gap:6px 12px; font-size:13px; }
+    .issue-metrics dt { color:var(--muted); }
+    .issue-metrics dd { margin:0; font-weight:600; }
+    .network-label { display:flex; align-items:center; gap:8px; font-size:13px; margin-bottom:4px; }
+    .network-label span { display:inline-block; width:24px; height:4px; border-radius:2px; flex:none; }
     .swatch { width:16px; height:16px; border-radius:4px; flex:none; border:2px solid rgba(0,0,0,.22); box-sizing:border-box; margin-top:2px; }
     .point-icon { width:20px; height:20px; flex:none; display:flex; align-items:center; justify-content:center; margin-top:1px; }
     .point-icon svg { overflow:visible; }
@@ -43,12 +53,16 @@
   <div class="grid">
     <div class="panel"><div id="plot"></div></div>
     <div class="panel"><div class="panel-inner">
+      <section class="issue-inspector" aria-label="Selected issue">
+        <div class="inspector-header"><h2>Issue details</h2><button type="button" id="clear-issue" hidden>Clear</button></div>
+        <div id="issue-detail" aria-live="polite"><p class="small">Click an issue in the graph to inspect its dependency network.</p></div>
+      </section>
       <div class="pill">Bit order: Independence / Impact / Ease</div>
       <div class="pill">Top→bottom trigram: Independence / Impact / Ease</div>
       <div class="pill">Ease = 11 − Cost</div>
       <div class="pill">Independent = no unresolved prerequisites</div>
       <div class="section-title">Categories · color legend</div>
-      <p class="small">Hover an octant or category to highlight it; click to keep the highlight, and click again to clear it.</p>
+      <p class="small">Hover an octant or category to highlight it. Click an issue to inspect its upstream and downstream dependency network; click it again or use Clear to deselect.</p>
       <div id="category-legend"></div>
       <div class="section-title">Point semantics</div>
       <div class="legend-item"><span class="point-icon"><svg width="18" height="18" aria-hidden="true"><circle cx="9" cy="9" r="5.5" fill="#22DDF5" stroke="#0E93AE" stroke-width="1.6" /></svg></span><div><strong>Orb</strong><br><span class="small">Direct value. An issue with no downstream issues to unlock; its bright marker has a fixed size.</span></div></div>
@@ -70,6 +84,6 @@
     <p class="small" style="margin-top:12px;">Data sources: <a href="data/issues.md">issues.md</a> and <a href="data/dependencies.md">dependencies.md</a>. Serve over HTTP or use GitHub Pages. Plotly requires Internet access. The category SVGs describe the method independently of the dataset.</p>
   </div></div>
 </div>
-<script src="bagraph.js?v=edd227018f56"></script>
+<script src="bagraph.js?v=7674caacf4bf"></script>
 </body>
 </html>
