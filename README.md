@@ -40,6 +40,8 @@ Reclassify both resulting issues and update their dependencies.
 - [Bagraph interactive visualization source](docs/bagraph.html) — open via [GitHub Pages](https://abalbastrem.github.io/bakai/bagraph.html) or a local HTTP server; GitHub's file preview does not execute HTML.
 - [Presentation page](docs/index.html)
 
+Click an issue in Bagraph to reveal its upstream (purple) and downstream (teal) dependency network and inspect its details in the sidebar. Click again or use Clear to reset.
+
 ## Bagraph data sources
 
 - [Issues](docs/data/issues.md): edit the Markdown table (ID, Title, Impact, Ease).
