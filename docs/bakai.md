@@ -50,6 +50,10 @@ Dependency Burden B(i) is the sum of Cost(j) = 11 − Ease(j) for every distinct
 
 Bagraph places independent issues at z = 1 and dependent issues in the lower half, using z = 0.5 × (1 − ln(1+B)/ln(1+M)), where M is the maximum burden rounded up to a multiple of ten (minimum 10). Axis labels show actual burden values. The scale adapts to the dataset, so absolute vertical positions should not be compared across snapshots without accounting for M. Burden estimates cumulative prerequisite cost, not elapsed time or critical-path duration. Both summed metrics assume comparable, additive scores; they are relative estimates, not measured hours or monetary value.
 
+### Interactive dependency network
+
+Click an issue in Bagraph to inspect its real upstream and downstream edges, including indirect prerequisites and dependents. Purple lines represent upstream dependencies; teal lines represent downstream dependencies. Unrelated markers are muted. The right-hand inspector lists the selected issue's metrics and direct and transitive relationships. Click the issue again or use Clear to reset. Octants retain hover highlighting but are not selectable.
+
 ### Structural diagnosis
 
 Bakai supports classification, prioritization and structural diagnosis. Gem size represents downstream potential; depth represents the upstream barrier. Large deep gems warrant investigation for excessive coupling, long prerequisite chains, cross-team bottlenecks or poor work decomposition. These are signals, not proof of architectural defects. Removing dependencies or splitting work can make value more accessible; a large gem does not automatically outrank a high-impact orb. Recompute both metrics after changes to the graph.
