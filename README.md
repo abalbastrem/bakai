@@ -4,9 +4,9 @@
 
 Bakai combines Impact, Ease and Independence to classify work into eight actionable categories. It also makes downstream potential visible through Unlocking Power (gem size) and upstream prerequisite effort through Dependency Burden (depth), supporting structural diagnosis.
 
-![Bakai category octagon](https://raw.githubusercontent.com/abalbastrem/bakai/a68405ace24152a008ce28b773f29082b3fad9ab/docs/bakai-octagon.svg)
+![Bakai category octagon](https://raw.githubusercontent.com/abalbastrem/bakai/ba3c7e2e98718628a1ffcb0ccb98f61840293702/docs/bakai-octagon.svg)
 
-![Bakai category reference](https://raw.githubusercontent.com/abalbastrem/bakai/4497d12d2dbd3f6f5c83818291ea029b3fd8090d/docs/bakai-category-reference.svg)
+![Bakai category reference](https://raw.githubusercontent.com/abalbastrem/bakai/2d86a95f1a4629296188c7fd963e95f11e4d3aba/docs/bakai-category-reference.svg)
 
 ## How it works
 
