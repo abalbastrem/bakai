@@ -359,8 +359,8 @@ function pickIssue(id) {
   const paths=network?[coordinates(network.upstream.edges),coordinates(network.downstream.edges)]:[{x:[],y:[],z:[]},{x:[],y:[],z:[]}];
   selectionQueue=selectionQueue.catch(console.error).then(async()=>{
     await Plotly.restyle(plot,{x:paths.map(p=>p.x),y:paths.map(p=>p.y),z:paths.map(p=>p.z)},[networkStart,networkStart+1]);
-    const colors=pointTraces.map(t=>t.text.map((id,j)=>!issue||related.has(id)?t.marker.color[j]:faded(t.marker.color[j])));
-    const outlines=pointTraces.map(t=>t.text.map((id,j)=>id===selected?'#0F172A':!issue||related.has(id)?t.marker.line.color[j]:faded(t.marker.line.color[j])));
+    const colors=pointTraces.map(t=>t.text.map(id=>{const i=byId.get(id);const color=i.symbol==='circle'?orbStyles[i.bits].fill:i.color;return !issue||related.has(id)?color:faded(color);}));
+    const outlines=pointTraces.map(t=>t.text.map(id=>{const i=byId.get(id);const color=i.symbol==='circle'?orbStyles[i.bits].edge:'#111827';return id===selected?'#0F172A':!issue||related.has(id)?color:faded(color);}));
     await Plotly.restyle(plot,{'marker.color':colors,'marker.line.color':outlines},pointIndices);
   }).catch(error=>console.error('Bagraph selection:',error));
 }
