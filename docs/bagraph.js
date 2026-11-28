@@ -167,6 +167,25 @@ function burdenScale(issues) {
   }
   return {z,tickvals:[...shown.map(z),1],ticktext:[...shown.map(String),'0 · Ready']};
 }
+function dependencyNetwork(issues,id) {
+  const byId=new Map(issues.map(i=>[i.id,i]));
+  const children=new Map(issues.map(i=>[i.id,[]]));
+  for(const issue of issues) for(const parent of issue.depends) children.get(parent).push(issue.id);
+  function walk(neighbors,reverse) {
+    const nodes=new Set(), edges=[], visited=new Set([id]), pending=[id];
+    while(pending.length) {
+      const current=pending.pop();
+      for(const next of neighbors(current)) {
+        edges.push(reverse?[next,current]:[current,next]);
+        nodes.add(next);
+        if(!visited.has(next)) {visited.add(next);pending.push(next);}
+      }
+    }
+    return {nodes:[...nodes].sort(),edges};
+  }
+  return {upstream:walk(i=>byId.get(i).depends,true),downstream:walk(i=>children.get(i),false)};
+}
+
 async function renderPlot(issues) {
 const scale=burdenScale(issues);
 const groups = {};
@@ -246,7 +265,12 @@ const pointTraces = Object.entries(octants).sort(([a],[b])=>b.localeCompare(a)).
   };
 });
 fullEdges.forEach(trace=>{trace.visible=false;trace.line.width=4;});
-const allTraces = [...volumeTraces, ...edgeTraces, ...fullEdges, ...pointTraces];
+const networkColors={upstream:'#A855F7',downstream:'#0D9488'};
+const networkTraces=Object.entries(networkColors).map(([name,color])=>({
+  type:'scatter3d',mode:'lines',name,x:[],y:[],z:[],line:{color,width:5},
+  hoverinfo:'skip',showlegend:false
+}));
+const allTraces = [...volumeTraces, ...edgeTraces, ...fullEdges, ...pointTraces, ...networkTraces];
 const volumeIndices = Array.from({length: volumeTraces.length + edgeTraces.length + fullEdges.length}, (_, idx) => idx);
 const visibleAll = allTraces.map((_,i)=>i<2*volumeTraces.length || i>=3*volumeTraces.length);
 const visiblePointsOnly = allTraces.map((_, idx) => !volumeIndices.includes(idx));
@@ -271,7 +295,7 @@ const plot = await Plotly.newPlot('plot', allTraces, layout, {responsive:true, d
 const keys = volumeDefs.map(v=>v[0]);
 const count = keys.length;
 const legend = [...document.querySelectorAll('#category-legend [data-octant]')];
-let selected = null, graphHover = null, legendHover = null;
+let selectedIssue = null, graphHover = null, legendHover = null;
 let octantsVisible = true, rendered = '', queued = false, busy = false;
 function refreshHighlight() {
   if(queued) return;
@@ -279,40 +303,71 @@ function refreshHighlight() {
   requestAnimationFrame(async ()=>{
     queued = false;
     const hovered = legendHover || graphHover;
-    const signature = JSON.stringify([selected,hovered,octantsVisible]);
+    const signature = JSON.stringify([hovered,octantsVisible]);
     if(busy || signature===rendered) return;
     busy = true;
     rendered = signature;
     legend.forEach(button=>{
       const bits=button.dataset.octant;
-      button.setAttribute('aria-pressed',String(bits===selected));
-      button.classList.toggle('is-highlighted',bits===hovered || bits===selected);
+      button.classList.toggle('is-highlighted',bits===hovered);
     });
     try {
-      const mode = bits=>bits===selected?'selected':bits===hovered?'hover':'idle';
+      const mode = bits=>bits===hovered?'hover':'idle';
       const active=keys.map(bits=>octantsVisible && mode(bits)!=='idle');
       // Toggle prebuilt traces rather than mutating the coordinate arrays of live traces.
       await Plotly.restyle(plot,{
         visible:[...keys.map(()=>octantsVisible),...keys.map((_,i)=>octantsVisible&&!active[i]),...active],
-        opacity:[...keys.map(bits=>mode(bits)==='selected'?0.25:mode(bits)==='hover'?0.18:0.075),...keys.map(()=>1),...keys.map(()=>1)]
+        opacity:[...keys.map(bits=>mode(bits)==='hover'?0.18:0.075),...keys.map(()=>1),...keys.map(()=>1)]
       },Array.from({length:3*count},(_,i)=>i));
       await Plotly.restyle(plot,{color:keys.map((bits,i)=>bits==='111' && active[i]?'#93C5FD':octants[bits].color)},keys.map((_,i)=>i));
     } catch(error) {
       console.error('Bagraph highlight:',error);
     } finally {
       busy=false;
-      const current=JSON.stringify([selected,legendHover || graphHover,octantsVisible]);
+      const current=JSON.stringify([legendHover || graphHover,octantsVisible]);
       if(current!==rendered) refreshHighlight();
     }
   });
 }
-function pick(bits) {
-  selected=selected===bits?null:bits;
-  refreshHighlight();
+const byId=new Map(issues.map(i=>[i.id,i]));
+const pointStart=3*count;
+const networkStart=pointStart+pointTraces.length;
+const pointIndices=pointTraces.map((_,i)=>pointStart+i);
+function coordinates(edges) {
+  const x=[],y=[],z=[];
+  for(const [from,to] of edges) {
+    for(const id of [from,to]) {
+      const i=byId.get(id);
+      x.push(i.impact);y.push(i.ease);z.push(scale.z(i.dependencyBurden));
+    }
+    x.push(null);y.push(null);z.push(null);
+  }
+  return {x,y,z};
 }
+function faded(hex) {
+  const rgb=hex.slice(1).match(/.{2}/g).map(v=>parseInt(v,16));
+  return 'rgba('+rgb.join(',')+',0.2)';
+}
+let selectionQueue=Promise.resolve();
+function pickIssue(id) {
+  selectedIssue=selectedIssue===id?null:id;
+  const selected=selectedIssue;
+  const issue=byId.get(selected);
+  const network=issue?dependencyNetwork(issues,selected):null;
+  renderIssueDetail(issue,network);
+  const related=new Set(network?[selected,...network.upstream.nodes,...network.downstream.nodes]:[]);
+  const paths=network?[coordinates(network.upstream.edges),coordinates(network.downstream.edges)]:[{x:[],y:[],z:[]},{x:[],y:[],z:[]}];
+  selectionQueue=selectionQueue.catch(console.error).then(async()=>{
+    await Plotly.restyle(plot,{x:paths.map(p=>p.x),y:paths.map(p=>p.y),z:paths.map(p=>p.z)},[networkStart,networkStart+1]);
+    const colors=pointTraces.map(t=>t.text.map((id,j)=>!issue||related.has(id)?t.marker.color[j]:faded(t.marker.color[j])));
+    const outlines=pointTraces.map(t=>t.text.map((id,j)=>id===selected?'#0F172A':!issue||related.has(id)?t.marker.line.color[j]:faded(t.marker.line.color[j])));
+    await Plotly.restyle(plot,{'marker.color':colors,'marker.line.color':outlines},pointIndices);
+  }).catch(error=>console.error('Bagraph selection:',error));
+}
+document.getElementById('clear-issue').addEventListener('click',()=>{if(selectedIssue)pickIssue(selectedIssue);});
 function categoryAt(event) {
   const p=event?.points?.[0];
-  if(!p || !Number.isInteger(p.curveNumber)) return null;
+  if(!p || !Number.isInteger(p.curveNumber) || p.curveNumber>=networkStart) return null;
   return keys[p.curveNumber%count] || null;
 }
 plot.on('plotly_hover',event=>{
@@ -321,14 +376,16 @@ plot.on('plotly_hover',event=>{
 });
 plot.on('plotly_unhover',()=>{graphHover=null;refreshHighlight();});
 plot.on('plotly_click',event=>{
-  const bits=octantsVisible?categoryAt(event):null;
-  if(bits) pick(bits);
+  const p=event?.points?.find(p=>p.curveNumber>=pointStart && p.curveNumber<networkStart);
+  if(!p || !Number.isInteger(p.pointNumber)) return;
+  const id=pointTraces[p.curveNumber-pointStart].text[p.pointNumber];
+  if(byId.has(id)) pickIssue(id);
 });
 plot.on('plotly_buttonclicked',event=>{
   const label=event.button?.label;
   if(label==='Hide octants' || label==='Show octants') {
     octantsVisible=label==='Show octants';
-    if(!octantsVisible) {selected=null;graphHover=null;}
+    if(!octantsVisible) {graphHover=null;}
     refreshHighlight();
   }
 });
@@ -338,7 +395,7 @@ legend.forEach(button=>{
   button.addEventListener('pointerleave',()=>{legendHover=null;refreshHighlight();});
   button.addEventListener('focus',()=>{if(button.matches(':focus-visible')){legendHover=bits;refreshHighlight();}});
   button.addEventListener('blur',()=>{legendHover=null;refreshHighlight();});
-  button.addEventListener('click',()=>pick(bits));
+
 });
 return plot;
 
@@ -349,8 +406,29 @@ function escapeHtml(value) {
 }
 function renderLegend() {
   document.getElementById('category-legend').innerHTML = Object.entries(octants).sort(([a],[b])=>b.localeCompare(a)).map(([bits,meta]) =>
-    '<button type="button" class="legend-item category-button" data-octant="'+bits+'" aria-pressed="false"><span class="swatch" style="background:'+meta.color+';border-color:'+meta.edge+'"></span><div><strong>'+meta.element+' · '+meta.name+'</strong> <span class="small">('+bits+')</span><br><span class="small">'+meta.desc+'</span></div></button>'
+    '<div tabindex="0" class="legend-item category-button" data-octant="'+bits+'"><span class="swatch" style="background:'+meta.color+';border-color:'+meta.edge+'"></span><div><strong>'+meta.element+' · '+meta.name+'</strong> <span class="small">('+bits+')</span><br><span class="small">'+meta.desc+'</span></div></div>'
   ).join('');
+}
+function renderIssueDetail(issue,network) {
+  const detail=document.getElementById('issue-detail');
+  document.getElementById('clear-issue').hidden=!issue;
+  if(!issue) {
+    detail.innerHTML='<p class="small">Click an issue in the graph to inspect its dependency network.</p>';
+    return;
+  }
+  const i=issue;
+  const row=(label,value)=>'<dt>'+label+'</dt><dd>'+value+'</dd>';
+  const ids=values=>escapeHtml(values.join(', ')||'—');
+  detail.innerHTML='<h3>'+escapeHtml(i.id)+' · '+escapeHtml(i.title)+'</h3>'+
+    '<div class="detail-category">'+renderTrigram(i.bits)+' '+i.element+' · '+i.octant+' ('+i.bits+')</div>'+
+    '<dl class="issue-metrics">'+row('Impact',i.impact)+row('Ease',i.ease)+row('Independent',i.independent?'Yes':'No')+
+    row('Dependency Burden',i.dependencyBurden+' · '+i.blockerCount+' total blockers')+
+    row('Unlocking Power',i.unlockPower+' · '+i.unlockCount+' downstream issues')+
+    row('Marker',i.symbol==='diamond'?'Gem':'Orb')+'</dl>'+
+    '<p class="network-label"><span style="background:#A855F7"></span><strong>Upstream</strong></p>'+
+    '<p class="small">Direct prerequisites: '+ids(i.depends)+'<br>All prerequisites: '+ids(network.upstream.nodes)+'</p>'+
+    '<p class="network-label"><span style="background:#0D9488"></span><strong>Downstream</strong></p>'+
+    '<p class="small">Direct dependents: '+ids(network.downstream.edges.filter(e=>e[0]===i.id).map(e=>e[1]))+'<br>All dependents: '+ids(network.downstream.nodes)+'</p>';
 }
 function renderTrigram(bits) {
   const meta=octants[bits];
@@ -385,4 +463,4 @@ async function main() {
   }
 }
 if(typeof document!=='undefined') main();
-if(typeof module!=='undefined') module.exports={parseIssues,parseDependencies,classifyIssues,octants,burdenScale};
+if(typeof module!=='undefined') module.exports={parseIssues,parseDependencies,classifyIssues,octants,burdenScale,dependencyNetwork};
