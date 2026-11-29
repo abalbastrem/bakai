@@ -255,7 +255,7 @@ const pointTraces = Object.entries(octants).sort(([a],[b])=>b.localeCompare(a)).
 });
 const networkColors={upstream:'#A855F7',downstream:'#0D9488'};
 const networkTraces=Object.entries(networkColors).map(([name,color])=>({
-  type:'scatter3d',mode:'lines',name,x:[],y:[],z:[],line:{color,width:5},
+  type:'scatter3d',mode:'lines',name,x:[null],y:[null],z:[null],line:{color,width:5},
   hoverinfo:'skip',showlegend:false
 }));
 // One native hollow marker for the selected issue, without changing its semantic size.
@@ -312,7 +312,7 @@ function pickIssue(id) {
   const issue=byId.get(selected);
   const network=issue?dependencyNetwork(issues,selected):null;
   renderIssueDetail(issue,network);
-  // Diagnostic: update only one native selection marker, not the original points.
+  // Update the selection outline and the two dependency traces only.
   const update={
     x:[[issue?issue.impact:null]],
     y:[[issue?issue.ease:null]],
@@ -320,7 +320,14 @@ function pickIssue(id) {
     'marker.size':issue?issue.markerSize+12:21,
     'marker.symbol':issue?.symbol==='diamond'?'diamond-open':'circle-open'
   };
-  selectionQueue=selectionQueue.catch(console.error).then(()=>Plotly.restyle(plot,update,[selectionIndex])).catch(error=>console.error('Bagraph selection outline:',error));
+  const paths=network?[coordinates(network.upstream.edges),coordinates(network.downstream.edges)]:[];
+  selectionQueue=selectionQueue.catch(console.error).then(async()=>{
+    await Plotly.restyle(plot,update,[selectionIndex]);
+    for(let j=0;j<2;j++){
+      const p=paths[j];
+      await Plotly.restyle(plot,{x:[p?.x.length?p.x:[null]],y:[p?.y.length?p.y:[null]],z:[p?.z.length?p.z:[null]]},[networkStart+j]);
+    }
+  }).catch(error=>console.error('Bagraph dependency network:',error));
 }
 document.getElementById('clear-issue').addEventListener('click',()=>{if(selectedIssue)pickIssue(selectedIssue);});
 installIssuePicking(plot,issues,scale,pickIssue);
