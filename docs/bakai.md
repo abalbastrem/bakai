@@ -52,7 +52,7 @@ Bagraph places independent issues at z = 1 and dependent issues in the lower hal
 
 ### Interactive dependency network
 
-Click an issue in Bagraph to inspect its real upstream and downstream edges, including indirect prerequisites and dependents. Purple lines represent upstream dependencies; teal lines represent downstream dependencies. Unrelated markers are muted. The right-hand inspector lists the selected issue's metrics and direct and transitive relationships. Click the issue again or use Clear to reset. Octants retain hover highlighting but are not selectable.
+Click an issue in Bagraph to inspect its real upstream and downstream edges, including indirect prerequisites and dependents. Purple lines represent upstream dependencies; teal lines represent downstream dependencies. Unrelated markers are muted. The right-hand inspector lists the selected issue's metrics and direct and transitive relationships. Click the issue again or use Clear to reset. Octants are not interactive. Hovering does not display tooltips or highlight categories.
 
 ### Structural diagnosis
 
