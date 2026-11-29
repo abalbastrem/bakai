@@ -249,7 +249,7 @@ const pointTraces = Object.entries(octants).sort(([a],[b])=>b.localeCompare(a)).
       size: bucket.map(i => i.markerSize), color: bucket.map(i => i.symbol==='circle'?orbStyles[i.bits].fill:i.color), symbol: bucket.map(i => i.symbol),
       line: { color:bucket.map(i=>i.symbol==='circle'?orbStyles[i.bits].edge:'#111827'), width:2.2 }, opacity: 0.98
     },
-    hoverinfo:'none',
+    hoverinfo:'skip',
     showlegend:false
   };
 });
@@ -310,12 +310,7 @@ function pickIssue(id) {
   // Diagnostic step 1: update only the sidebar; no Plotly restyle.
 }
 document.getElementById('clear-issue').addEventListener('click',()=>{if(selectedIssue)pickIssue(selectedIssue);});
-plot.on('plotly_click',event=>{
-  const p=event?.points?.find(p=>p.curveNumber>=pointStart && p.curveNumber<networkStart);
-  if(!p || !Number.isInteger(p.pointNumber)) return;
-  const id=pointTraces[p.curveNumber-pointStart].text[p.pointNumber];
-  if(byId.has(id)) pickIssue(id);
-});
+installIssuePicking(plot,issues,scale,pickIssue);
 return plot;
 
 }
