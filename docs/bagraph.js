@@ -227,7 +227,7 @@ const volumeDefs = Object.keys(octants).sort((a,b)=>b.localeCompare(a)).map(bits
   ...(bits[2] === '1' ? [5.5,10.5] : [0.5,5.5]),
   ...(bits[0] === '1' ? [0.5,1] : [0,0.5])
 ]);
-const volumeTraces = [], edgeTraces = [], fullEdges = [];
+const volumeTraces = [], edgeTraces = [];
 volumeDefs.forEach(([bits, x0, x1, y0, y1, z0, z1]) => {
   const meta = octants[bits];
   // Inset only the displayed octants, not issue coordinates or classification.
@@ -238,9 +238,6 @@ volumeDefs.forEach(([bits, x0, x1, y0, y1, z0, z1]) => {
   z0 += inset; z1 -= inset;
   volumeTraces.push(cuboidMesh(`${meta.display} · ${meta.name} volume`, meta.color, 0.075, x0, x1, y0, y1, z0, z1));
   edgeTraces.push(cuboidEdges(`${meta.display} · ${meta.name} edges`, meta.edge, x0, x1, y0, y1, z0, z1));
-  fullEdges.push(cuboidEdges(`${meta.display} · ${meta.name} edges`, meta.edge, x0, x1, y0, y1, z0, z1, true));
-  volumeTraces[volumeTraces.length-1].hoverinfo='none';
-  edgeTraces[edgeTraces.length-1].hoverinfo='none';
 });
 const pointTraces = Object.entries(octants).sort(([a],[b])=>b.localeCompare(a)).map(([bits, meta]) => {
   const bucket = groups[bits] || [];
@@ -252,27 +249,18 @@ const pointTraces = Object.entries(octants).sort(([a],[b])=>b.localeCompare(a)).
       size: bucket.map(i => i.markerSize), color: bucket.map(i => i.symbol==='circle'?orbStyles[i.bits].fill:i.color), symbol: bucket.map(i => i.symbol),
       line: { color:bucket.map(i=>i.symbol==='circle'?orbStyles[i.bits].edge:'#111827'), width:2.2 }, opacity: 0.98
     },
-    customdata: bucket.map(i => [escapeHtml(i.title), i.display, i.octant, i.bits, i.depends.join(', ') || '—', i.unlockCount, i.unlockPower, i.symbol === 'diamond' ? 'Gem · unlocks downstream value' : 'Orb · no downstream unlock',i.independent?'Yes':'No',i.dependencyBurden,i.blockerCount]),
-    hovertemplate:
-      '<b>%{text}</b> · %{customdata[0]}<br>'+
-      'Octant: %{customdata[1]} · %{customdata[2]} (%{customdata[3]})<br>'+
-      'Impact: %{x}<br>Ease: %{y}<br>Independent: %{customdata[8]}<br>'+
-      'Dependency Burden: %{customdata[9]} · %{customdata[10]} total blockers<br>'+
-      'Depends on: %{customdata[4]}<br>'+
-      'Unlocks: %{customdata[5]} issues · power %{customdata[6]}<br>'+
-      'Marker: %{customdata[7]}<extra></extra>',
+    hoverinfo:'none',
     showlegend:false
   };
 });
-fullEdges.forEach(trace=>{trace.visible=false;trace.line.width=4;});
 const networkColors={upstream:'#A855F7',downstream:'#0D9488'};
 const networkTraces=Object.entries(networkColors).map(([name,color])=>({
   type:'scatter3d',mode:'lines',name,x:[],y:[],z:[],line:{color,width:5},
   hoverinfo:'skip',showlegend:false
 }));
-const allTraces = [...volumeTraces, ...edgeTraces, ...fullEdges, ...pointTraces, ...networkTraces];
-const volumeIndices = Array.from({length: volumeTraces.length + edgeTraces.length + fullEdges.length}, (_, idx) => idx);
-const visibleAll = allTraces.map((_,i)=>i<2*volumeTraces.length || i>=3*volumeTraces.length);
+const allTraces = [...volumeTraces, ...edgeTraces, ...pointTraces, ...networkTraces];
+const volumeIndices = Array.from({length: volumeTraces.length + edgeTraces.length}, (_, idx) => idx);
+const visibleAll = allTraces.map(()=>true);
 const visiblePointsOnly = allTraces.map((_, idx) => !volumeIndices.includes(idx));
 const layout = {
   margin: {l:0,r:0,t:0,b:0}, paper_bgcolor:'rgba(0,0,0,0)', plot_bgcolor:'rgba(0,0,0,0)',
@@ -292,45 +280,9 @@ const layout = {
   }]
 };
 const plot = await Plotly.newPlot('plot', allTraces, layout, {responsive:true, displaylogo:false});
-const keys = volumeDefs.map(v=>v[0]);
-const count = keys.length;
-const legend = [...document.querySelectorAll('#category-legend [data-octant]')];
-let selectedIssue = null, graphHover = null, legendHover = null;
-let octantsVisible = true, rendered = '', queued = false, busy = false;
-function refreshHighlight() {
-  if(queued) return;
-  queued = true;
-  requestAnimationFrame(async ()=>{
-    queued = false;
-    const hovered = legendHover || graphHover;
-    const signature = JSON.stringify([hovered,octantsVisible]);
-    if(busy || signature===rendered) return;
-    busy = true;
-    rendered = signature;
-    legend.forEach(button=>{
-      const bits=button.dataset.octant;
-      button.classList.toggle('is-highlighted',bits===hovered);
-    });
-    try {
-      const mode = bits=>bits===hovered?'hover':'idle';
-      const active=keys.map(bits=>octantsVisible && mode(bits)!=='idle');
-      // Toggle prebuilt traces rather than mutating the coordinate arrays of live traces.
-      await Plotly.restyle(plot,{
-        visible:[...keys.map(()=>octantsVisible),...keys.map((_,i)=>octantsVisible&&!active[i]),...active],
-        opacity:[...keys.map(bits=>mode(bits)==='hover'?0.18:0.075),...keys.map(()=>1),...keys.map(()=>1)]
-      },Array.from({length:3*count},(_,i)=>i));
-      await Plotly.restyle(plot,{color:keys.map((bits,i)=>bits==='111' && active[i]?'#93C5FD':octants[bits].color)},keys.map((_,i)=>i));
-    } catch(error) {
-      console.error('Bagraph highlight:',error);
-    } finally {
-      busy=false;
-      const current=JSON.stringify([legendHover || graphHover,octantsVisible]);
-      if(current!==rendered) refreshHighlight();
-    }
-  });
-}
+let selectedIssue = null;
 const byId=new Map(issues.map(i=>[i.id,i]));
-const pointStart=3*count;
+const pointStart=volumeTraces.length+edgeTraces.length;
 const networkStart=pointStart+pointTraces.length;
 const pointIndices=pointTraces.map((_,i)=>pointStart+i);
 function coordinates(edges) {
@@ -365,37 +317,11 @@ function pickIssue(id) {
   }).catch(error=>console.error('Bagraph selection:',error));
 }
 document.getElementById('clear-issue').addEventListener('click',()=>{if(selectedIssue)pickIssue(selectedIssue);});
-function categoryAt(event) {
-  const p=event?.points?.[0];
-  if(!p || !Number.isInteger(p.curveNumber) || p.curveNumber>=networkStart) return null;
-  return keys[p.curveNumber%count] || null;
-}
-plot.on('plotly_hover',event=>{
-  graphHover=octantsVisible?categoryAt(event):null;
-  refreshHighlight();
-});
-plot.on('plotly_unhover',()=>{graphHover=null;refreshHighlight();});
 plot.on('plotly_click',event=>{
   const p=event?.points?.find(p=>p.curveNumber>=pointStart && p.curveNumber<networkStart);
   if(!p || !Number.isInteger(p.pointNumber)) return;
   const id=pointTraces[p.curveNumber-pointStart].text[p.pointNumber];
   if(byId.has(id)) pickIssue(id);
-});
-plot.on('plotly_buttonclicked',event=>{
-  const label=event.button?.label;
-  if(label==='Hide octants' || label==='Show octants') {
-    octantsVisible=label==='Show octants';
-    if(!octantsVisible) {graphHover=null;}
-    refreshHighlight();
-  }
-});
-legend.forEach(button=>{
-  const bits=button.dataset.octant;
-  button.addEventListener('pointerenter',()=>{legendHover=bits;refreshHighlight();});
-  button.addEventListener('pointerleave',()=>{legendHover=null;refreshHighlight();});
-  button.addEventListener('focus',()=>{if(button.matches(':focus-visible')){legendHover=bits;refreshHighlight();}});
-  button.addEventListener('blur',()=>{legendHover=null;refreshHighlight();});
-
 });
 return plot;
 
@@ -406,7 +332,7 @@ function escapeHtml(value) {
 }
 function renderLegend() {
   document.getElementById('category-legend').innerHTML = Object.entries(octants).sort(([a],[b])=>b.localeCompare(a)).map(([bits,meta]) =>
-    '<div tabindex="0" class="legend-item category-button" data-octant="'+bits+'"><span class="swatch" style="background:'+meta.color+';border-color:'+meta.edge+'"></span><div><strong>'+meta.element+' · '+meta.name+'</strong> <span class="small">('+bits+')</span><br><span class="small">'+meta.desc+'</span></div></div>'
+    '<div class="legend-item category-item" data-octant="'+bits+'"><span class="swatch" style="background:'+meta.color+';border-color:'+meta.edge+'"></span><div><strong>'+meta.element+' · '+meta.name+'</strong> <span class="small">('+bits+')</span><br><span class="small">'+meta.desc+'</span></div></div>'
   ).join('');
 }
 function renderIssueDetail(issue,network) {
