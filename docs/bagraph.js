@@ -258,7 +258,12 @@ const networkTraces=Object.entries(networkColors).map(([name,color])=>({
   type:'scatter3d',mode:'lines',name,x:[],y:[],z:[],line:{color,width:5},
   hoverinfo:'skip',showlegend:false
 }));
-const allTraces = [...volumeTraces, ...edgeTraces, ...pointTraces, ...networkTraces];
+// One native hollow marker for the selected issue, without changing its semantic size.
+const selectionTrace={type:'scatter3d',mode:'markers',name:'Selected issue',
+  x:[null],y:[null],z:[null],marker:{size:15,symbol:'circle-open',color:'#172033',line:{color:'#172033',width:2}},
+  hoverinfo:'skip',showlegend:false};
+const allTraces = [...volumeTraces, ...edgeTraces, ...pointTraces, ...networkTraces, selectionTrace];
+const selectionIndex=allTraces.length-1;
 const volumeIndices = Array.from({length: volumeTraces.length + edgeTraces.length}, (_, idx) => idx);
 const visibleAll = allTraces.map(()=>true);
 const visiblePointsOnly = allTraces.map((_, idx) => !volumeIndices.includes(idx));
@@ -307,7 +312,15 @@ function pickIssue(id) {
   const issue=byId.get(selected);
   const network=issue?dependencyNetwork(issues,selected):null;
   renderIssueDetail(issue,network);
-  // Diagnostic step 1: update only the sidebar; no Plotly restyle.
+  // Diagnostic: update only one native selection marker, not the original points.
+  const update={
+    x:[[issue?issue.impact:null]],
+    y:[[issue?issue.ease:null]],
+    z:[[issue?scale.z(issue.dependencyBurden):null]],
+    'marker.size':issue?issue.markerSize+9:15,
+    'marker.symbol':issue?.symbol==='diamond'?'diamond-open':'circle-open'
+  };
+  selectionQueue=selectionQueue.catch(console.error).then(()=>Plotly.restyle(plot,update,[selectionIndex])).catch(error=>console.error('Bagraph selection outline:',error));
 }
 document.getElementById('clear-issue').addEventListener('click',()=>{if(selectedIssue)pickIssue(selectedIssue);});
 installIssuePicking(plot,issues,scale,pickIssue);
