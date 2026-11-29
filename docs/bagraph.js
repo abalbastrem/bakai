@@ -260,7 +260,7 @@ const networkTraces=Object.entries(networkColors).map(([name,color])=>({
 }));
 // One native hollow marker for the selected issue, without changing its semantic size.
 const selectionTrace={type:'scatter3d',mode:'markers',name:'Selected issue',
-  x:[null],y:[null],z:[null],marker:{size:27,symbol:'circle-open',color:'#FF00FF',line:{color:'#FF00FF',width:5}},
+  x:[null],y:[null],z:[null],marker:{size:21,symbol:'circle-open',color:'#111827',line:{color:'#111827',width:3}},
   hoverinfo:'skip',showlegend:false};
 const allTraces = [...volumeTraces, ...edgeTraces, ...pointTraces, ...networkTraces, selectionTrace];
 const selectionIndex=allTraces.length-1;
@@ -317,7 +317,7 @@ function pickIssue(id) {
     x:[[issue?issue.impact:null]],
     y:[[issue?issue.ease:null]],
     z:[[issue?scale.z(issue.dependencyBurden):null]],
-    'marker.size':issue?issue.markerSize+18:27,
+    'marker.size':issue?issue.markerSize+12:21,
     'marker.symbol':issue?.symbol==='diamond'?'diamond-open':'circle-open'
   };
   selectionQueue=selectionQueue.catch(console.error).then(()=>Plotly.restyle(plot,update,[selectionIndex])).catch(error=>console.error('Bagraph selection outline:',error));
