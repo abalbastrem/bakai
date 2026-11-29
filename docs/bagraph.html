@@ -20,9 +20,6 @@
     .pill { display:inline-block; margin: 0 8px 8px 0; padding:6px 10px; border-radius:999px; font-size:12px; border:1px solid var(--border); background:#fff; }
     .section-title { margin:18px 0 10px; font-size:16px; font-weight:700; }
     .legend-item { display:flex; align-items:flex-start; gap:10px; margin:10px 0; font-size:13px; color:var(--muted); }
-    .category-button { width:100%; text-align:left; font-family:inherit; background:transparent; border:1px solid transparent; border-radius:8px; padding:7px 8px; margin:2px 0; cursor:default; }
-    .category-button.is-highlighted { background:#f1f5f9; border-color:#cbd5e1; }
-    .category-button:focus-visible { outline:2px solid #64748b; outline-offset:2px; }
     .issue-inspector { border-bottom:1px solid #cbd5e1; padding-bottom:16px; margin-bottom:16px; overflow-wrap:anywhere; }
     .inspector-header { display:flex; align-items:center; justify-content:space-between; gap:8px; }
     .inspector-header h2 { font-size:18px; margin:0; }
@@ -62,7 +59,7 @@
       <div class="pill">Ease = 11 − Cost</div>
       <div class="pill">Independent = no unresolved prerequisites</div>
       <div class="section-title">Categories · color legend</div>
-      <p class="small">Hover an octant or category to highlight it. Click an issue to inspect its upstream and downstream dependency network; click it again or use Clear to deselect.</p>
+      <p class="small">Click an issue to inspect its upstream and downstream dependency network; click it again or use Clear to deselect.</p>
       <div id="category-legend"></div>
       <div class="section-title">Point semantics</div>
       <div class="legend-item"><span class="point-icon"><svg width="18" height="18" aria-hidden="true"><circle cx="9" cy="9" r="5.5" fill="#22DDF5" stroke="#0E93AE" stroke-width="1.6" /></svg></span><div><strong>Orb</strong><br><span class="small">Direct value. An issue with no downstream issues to unlock; its bright marker has a fixed size.</span></div></div>
@@ -84,6 +81,6 @@
     <p class="small" style="margin-top:12px;">Data sources: <a href="data/issues.md">issues.md</a> and <a href="data/dependencies.md">dependencies.md</a>. Serve over HTTP or use GitHub Pages. Plotly requires Internet access. The category SVGs describe the method independently of the dataset.</p>
   </div></div>
 </div>
-<script src="bagraph.js?v=7674caacf4bf"></script>
+<script src="bagraph.js?v=b0b03dd326a0"></script>
 </body>
 </html>
