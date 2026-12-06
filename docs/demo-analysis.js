@@ -43,13 +43,13 @@ function categorySegment(c,value,unit,optional=false) {
   return '<div class="'+(optional?'deferrable-segment':'')+'" style="flex:'+value+';background-color:'+c.color+';border-color:'+c.edge+';color:'+(['110','010','000'].includes(c.bits)?'#fff':'#172033')+'" title="'+escapeHtml(title)+'"><span>'+value+'</span></div>';
 }
 const demoDeferrableIds=new Set(['BUG-05','BUG-09']);
-function distributionMarkup(issues,label,deferrable=[]) {
+function distributionMarkup(issues,label,deferrable=[],maxCount=issues.length) {
   const ids=new Set(deferrable.map(i=>i.id));
   const required=categoryDistribution(issues.filter(i=>!ids.has(i.id))), optional=categoryDistribution(deferrable);
   const segments=(items,flag)=>items.filter(c=>c.count).map(c=>categorySegment(c,c.count,'issues',flag)).join('');
   return '<div class="distribution-label">'+escapeHtml(label)+' · '+issues.length+' issues</div>'+
-    '<div class="category-bar" role="img" aria-label="'+escapeHtml(required.map(c=>c.element+' '+c.count).concat(optional.filter(c=>c.count).map(c=>c.element+' '+c.count+' deferrable')).join(', '))+'">'+
-    segments(required,false)+segments(optional,true)+'</div>';
+    '<div class="cost-track"><div class="category-bar" style="width:'+(100*issues.length/Math.max(1,maxCount))+'%" role="img" aria-label="'+escapeHtml(required.map(c=>c.element+' '+c.count).concat(optional.filter(c=>c.count).map(c=>c.element+' '+c.count+' deferrable')).join(', '))+'">'+
+    segments(required,false)+segments(optional,true)+'</div></div>';
 }
 function costDistributionMarkup(issues,label,maxCost,deferrable=[]) {
   const ids=new Set(deferrable.map(i=>i.id));
@@ -134,7 +134,7 @@ function renderRefinedPlan(original,refined) {
   const cumulativeCost=(p,id)=>p.slice(0,p.findIndex(i=>i.id===id)+1).reduce((s,i)=>s+11-i.ease,0);
   const before=cumulativeCost(baseline,'BUG-06'), after=cumulativeCost(plan,'BUG-06');
   const deferrable=refined.filter(i=>demoDeferrableIds.has(i.id));
-  document.getElementById('refined-distribution').innerHTML=distributionMarkup(original,'Original Backlog')+distributionMarkup(refined,'Refined Backlog',deferrable);
+  document.getElementById('refined-distribution').innerHTML=distributionMarkup(original,'Original Backlog',[],Math.max(original.length,refined.length))+distributionMarkup(refined,'Refined Backlog',deferrable,Math.max(original.length,refined.length));
   const fullCost=costAfter;
   const scenarioDelta=fullCost-costBefore;
   const maxCost=Math.max(costBefore,fullCost);
