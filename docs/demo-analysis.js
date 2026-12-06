@@ -38,19 +38,24 @@ function categoryDistribution(issues) {
     cost:issues.filter(i=>i.bits===bits).reduce((sum,i)=>sum+11-i.ease,0)
   }));
 }
+function categorySegment(c,value,unit,optional=false) {
+  const title=c.element+': '+value+' '+unit+(optional?' (deferrable)':'');
+  return '<div class="'+(optional?'deferrable-segment':'')+'" style="flex:'+value+';background-color:'+c.color+';border-color:'+c.edge+';color:'+(['110','010','000'].includes(c.bits)?'#fff':'#172033')+'" title="'+escapeHtml(title)+'"><span>'+value+'</span></div>';
+}
 function distributionMarkup(issues,label) {
   const categories=categoryDistribution(issues);
   return '<div class="distribution-label">'+escapeHtml(label)+' · '+issues.length+' issues</div>'+
     '<div class="category-bar" role="img" aria-label="'+escapeHtml(categories.map(c=>c.element+' '+c.count).join(', '))+'">'+
-    categories.filter(c=>c.count).map(c=>'<div style="flex:'+c.count+';background:'+c.color+';border-color:'+c.edge+';color:'+(['110','010','000'].includes(c.bits)?'#fff':'#172033')+'" title="'+c.element+': '+c.count+'">'+c.count+'</div>').join('')+'</div>'+
-    '<div class="category-counts">'+categories.filter(c=>c.count).map(c=>'<span><i style="background:'+c.color+';border-color:'+c.edge+'"></i>'+c.element+' '+c.count+'</span>').join('')+'</div>';
+    categories.filter(c=>c.count).map(c=>categorySegment(c,c.count,'issues')).join('')+'</div>';
 }
-function costDistributionMarkup(issues,label,maxCost) {
-  const categories=categoryDistribution(issues), total=categories.reduce((s,c)=>s+c.cost,0);
+function costDistributionMarkup(issues,label,maxCost,deferrable=[]) {
+  const categories=categoryDistribution(issues), optional=categoryDistribution(deferrable);
+  const active=categories.reduce((s,c)=>s+c.cost,0), deferred=optional.reduce((s,c)=>s+c.cost,0), total=active+deferred;
+  const segments=(items,flag)=>items.filter(c=>c.cost).map(c=>categorySegment(c,c.cost,'Cost points',flag)).join('');
   return '<div class="distribution-label">'+escapeHtml(label)+' · '+total+' Cost points</div>'+
-    '<div class="cost-track"><div class="category-bar" style="width:'+(100*total/Math.max(1,maxCost))+'%" role="img" aria-label="'+escapeHtml(categories.map(c=>c.element+' '+c.cost+' Cost points').join(', '))+'">'+
-    categories.filter(c=>c.cost).map(c=>'<div style="flex:'+c.cost+';background:'+c.color+';border-color:'+c.edge+';color:'+(['110','010','000'].includes(c.bits)?'#fff':'#172033')+'" title="'+c.element+': '+c.cost+' Cost points">'+c.cost+'</div>').join('')+'</div></div>'+
-    '<div class="category-counts">'+categories.filter(c=>c.cost).map(c=>'<span><i style="background:'+c.color+';border-color:'+c.edge+'"></i>'+c.element+' '+c.cost+'</span>').join('')+'</div>';
+    '<div class="cost-track"><div class="category-bar" style="width:'+(100*total/Math.max(1,maxCost))+'%" role="img" aria-label="'+escapeHtml(categories.map(c=>c.element+' '+c.cost+' active Cost points').concat(optional.filter(c=>c.cost).map(c=>c.element+' '+c.cost+' deferrable Cost points')).join(', '))+'">'+
+    segments(categories,false)+segments(optional,true)+'</div></div>'+
+    (deferred?'<div class="scope-labels" style="width:'+(100*total/Math.max(1,maxCost))+'%"><span style="flex:'+active+'">'+active+' · Active scope</span><span style="flex:'+deferred+'">'+deferred+' · Deferrable</span></div>':'');
 }
 function gemIcon(issue) {
   const radius=issue.markerSize/2;
@@ -82,7 +87,7 @@ function renderDemoAnalysis(issues,refined) {
   const blockedPercent=Math.round(100*f.blockedImpact/f.totalImpact);
   document.getElementById('initial-distribution').innerHTML=distributionMarkup(issues,'Original Backlog');
   const initialCost=issues.reduce((s,i)=>s+11-i.ease,0);
-  document.getElementById('initial-cost').innerHTML=costDistributionMarkup(issues,'Original Backlog',initialCost)+'<p class="small">Total estimated Cost: '+initialCost+' points · Average: '+(initialCost/issues.length).toFixed(1)+' points per issue.</p>';
+  document.getElementById('initial-cost').innerHTML=costDistributionMarkup(issues,'Original Backlog',initialCost);
   document.getElementById('initial-assessment').textContent=
     'The baseline contains '+heaven+' Heaven issues ('+Math.round(100*heaven/issues.length)+'%), offering readily accessible high-value improvements. A large '+largest.element+' Gem ('+largest.id+') is a major bottleneck, while another valuable Gem remains trapped in '+trapped.element+' ('+trapped.id+'); '+blockedPercent+'% of total Impact is currently blocked. At the lower end of the proposed order, the Fog–Swamp chain requires 17 estimated Cost points for only 5 Impact points.';
   renderGemAnalysis(issues,refined);
@@ -123,21 +128,15 @@ function renderRefinedPlan(original,refined) {
   const costBefore=original.reduce((s,i)=>s+11-i.ease,0), costAfter=refined.reduce((s,i)=>s+11-i.ease,0);
   const cumulativeCost=(p,id)=>p.slice(0,p.findIndex(i=>i.id===id)+1).reduce((s,i)=>s+11-i.ease,0);
   const before=cumulativeCost(baseline,'BUG-06'), after=cumulativeCost(plan,'BUG-06');
-  const hBefore=original.filter(i=>i.bits==='111').length,hAfter=refined.filter(i=>i.bits==='111').length;
-  const hardBefore=original.filter(i=>['100','000'].includes(i.bits)).length,hardAfter=refined.filter(i=>['100','000'].includes(i.bits)).length;
-  const oldWater=original.find(i=>i.id==='BUG-06'),newWater=refined.find(i=>i.id==='BUG-06');
-  document.getElementById('refined-distribution').innerHTML=distributionMarkup(original,'Original Backlog')+distributionMarkup(refined,'Refined Backlog');
-  const maxCost=Math.max(costBefore,costAfter);
-  const deferredIds=['BUG-05','BUG-09'];
-  const deferredCost=original.filter(i=>deferredIds.includes(i.id)).reduce((s,i)=>s+11-i.ease,0);
-  const scenarioDelta=costAfter-(costBefore-deferredCost);
-  const signed=n=>n>0?'+'+n:String(n);
-  const percent=100*(costAfter-costBefore)/costBefore;
+  document.getElementById('refined-distribution').innerHTML=distributionMarkup(original,'Original Backlog')+distributionMarkup(refined,'Refined Backlog · Active scope');
+  const deferrable=original.filter(i=>['BUG-05','BUG-09'].includes(i.id));
+  const deferredCost=deferrable.reduce((s,i)=>s+11-i.ease,0);
+  const fullCost=costAfter+deferredCost;
+  const scenarioDelta=fullCost-costBefore;
+  const maxCost=Math.max(costBefore,fullCost);
   document.getElementById('cost-comparison').innerHTML=
-    '<div class="demo-metrics"><div class="demo-metric"><strong>'+costBefore+' → '+costAfter+'</strong><span>Active Cost points ('+signed(Number(percent.toFixed(1)))+'%)</span></div><div class="demo-metric"><strong>'+(costBefore/original.length).toFixed(1)+' → '+(costAfter/refined.length).toFixed(1)+'</strong><span>Average Cost per issue</span></div></div>'+
-    costDistributionMarkup(original,'Original Backlog',maxCost)+costDistributionMarkup(refined,'Refined Backlog',maxCost)+
-    '<table class="cost-breakdown"><tbody><tr><td>Original active Cost</td><td>'+costBefore+'</td></tr><tr><td>Deferred low-return work (BUG-05, BUG-09)</td><td>'+signed(-deferredCost)+'</td></tr><tr><td>Net additional effort from containment and revised scope</td><td>'+signed(scenarioDelta)+'</td></tr><tr><td><strong>Refined active Cost</strong></td><td><strong>'+costAfter+'</strong></td></tr></tbody></table>'+
-    '<p class="small">Cost = 11 − Ease. Both bars share the same scale. Cost scores are illustrative additive estimates, not measured hours or monetary savings. Deferred issues remain unresolved; their effort is excluded from the active plan, not eliminated.</p>';
+    costDistributionMarkup(original,'Original Backlog',maxCost)+costDistributionMarkup(refined,'Refined Backlog',maxCost,deferrable)+
+    '<p class="small">Hatched segments indicate deferrable work, not discarded issues. Both bars share the same scale. Cost = 11 − Ease; scores are illustrative estimates, not measured hours.</p>';
   document.getElementById('expected-improvement').textContent=
-    'Heaven increases from '+hBefore+' to '+hAfter+' issues ('+Math.round(100*hBefore/original.length)+'% to '+Math.round(100*hAfter/refined.length)+'%), while Fog and Swamp fall from '+hardBefore+' to '+hardAfter+' in the active backlog. The main enabling Fire Gem is split, with an independent Heaven Gem providing earlier access to BUG-06: its Water Gem burden falls from '+oldWater.dependencyBurden+' to '+newWater.dependencyBurden+'. The data-loss safeguard is available at step '+plan.find(i=>i.id==='BUG-07A').position+', and payment idempotency is completed after '+after+' rather than '+before+' cumulative estimated Cost points; active scope changes from '+costBefore+' to '+costAfter+' Cost points, including containment effort and deferred work. These are illustrative scenario estimates, not measured savings.';
+    'The refined active plan offers a higher proportion of Heaven issues and makes valuable Gems more accessible. Containment adds '+scenarioDelta+' Cost points to the full scope, but enables earlier value delivery and risk mitigation: payment idempotency is reached after '+after+' rather than '+before+' cumulative Cost points. The remaining Fog and Swamp work may be deferred at the developer’s discretion; the refined plan retains its benefits even if all issues are eventually resolved.';
 }
