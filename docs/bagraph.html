@@ -48,14 +48,14 @@
     .distribution-label { font-weight:600; font-size:13px; margin:14px 0 6px; }
     .category-bar { display:flex; gap:3px; height:30px; }
     .cost-track { background:#f1f5f9; border-radius:4px; }
-    .cost-track .category-bar { box-sizing:border-box; }
+    .cost-track .category-bar { box-sizing:border-box; gap:0; }
+    .deferrable-segment { background-image:repeating-linear-gradient(135deg,transparent 0,transparent 4px,rgba(255,255,255,.65) 4px,rgba(255,255,255,.65) 6px); }
+    .deferrable-segment span { background:rgba(255,255,255,.9); color:#172033; border-radius:3px; padding:0 3px; }
+    .scope-labels { display:flex; margin-top:5px; font-size:12px; color:var(--muted); text-align:center; }
+    .scope-labels span { border-top:1px solid var(--border); padding-top:5px; }
+    .scope-labels span+span { border-left:1px solid var(--border); }
     .cost-track .category-bar > div { min-width:0; flex-basis:0 !important; }
-    .cost-breakdown { max-width:620px; margin:12px 0; }
-    .cost-breakdown td:last-child { text-align:right; font-variant-numeric:tabular-nums; }
     .category-bar > div { display:flex; align-items:center; justify-content:center; border:1px solid; border-radius:4px; min-width:18px; font-size:13px; font-weight:600; }
-    .category-counts { display:flex; flex-wrap:wrap; gap:8px 14px; margin:8px 0 16px; font-size:12px; color:var(--muted); }
-    .category-counts span { display:inline-flex; align-items:center; gap:5px; }
-    .category-counts i { width:12px; height:12px; border:1px solid; border-radius:3px; box-sizing:border-box; }
     .gem-row { display:flex; align-items:center; gap:12px; padding:8px 0; border-top:1px solid #e2e8f0; font-size:14px; }
     .diagnostic-gem { width:64px; height:64px; flex:none; }
     .gem-comparison { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
@@ -126,8 +126,9 @@
       <h3>Revised Execution Order</h3>
       <div class="table-scroll"><table><thead><tr><th>#</th><th>Issue</th><th>Initial category</th><th>At execution</th><th>Impact</th><th>Ease</th><th>Prerequisites</th><th>Change</th></tr></thead><tbody id="refined-plan"></tbody></table></div>
       <h3>Deferred Work</h3><p><strong>BUG-05</strong> · Legacy export rewrite and <strong>BUG-09</strong> · Obsolete report migration remain unresolved and outside the active plan, assuming no mandatory requirements.</p>
-      <h3>Expected Improvement</h3><div id="refined-distribution"></div><h3>Cost Distribution</h3><div id="cost-comparison"></div><p id="expected-improvement"></p>
+      <h3>Category Distribution</h3><div id="refined-distribution"></div><h3>Cost Distribution</h3><div id="cost-comparison"></div>
       <h3>Gem Transformation</h3><div id="gem-transformation"></div>
+      <h3>Expected Improvement</h3><p id="expected-improvement"></p>
       <p class="small">Scenario sources: <a href="demo/issues.md">original issues</a> · <a href="demo/dependencies.md">original dependencies</a> · <a href="demo/refined/issues.md">refined issues</a> · <a href="demo/refined/dependencies.md">refined dependencies</a>. Impact scores of split outcomes are not additive measures of realized benefit.</p>
     </div></section>
   </div>
@@ -141,7 +142,7 @@
   </div></div>
 </div>
 <script src="bagraph-picking.js?v=36b346f38f8f"></script>
-<script src="demo-analysis.js?v=ca1cc64c85e2"></script>
+<script src="demo-analysis.js?v=6aa3f0d2de05"></script>
 <script src="bagraph.js?v=831a5e703ab0"></script>
 </body>
 </html>
