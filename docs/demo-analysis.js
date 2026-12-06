@@ -31,13 +31,17 @@ function demoFindings(issues,plan) {
   return {blocked,blockedImpact,totalImpact,gems,trapped,containment,redundant,rank};
 }
 
-function renderDemoAnalysis(issues) {
+function renderDemoAnalysis(issues,refined) {
   const plan=proposedOrder(issues), f=demoFindings(issues,plan), esc=escapeHtml;
   const section=document.getElementById('demo-analysis');
   section.hidden=false;
   const byId=new Map(issues.map(i=>[i.id,i]));
   const category=bits=>renderTrigram(bits)+' '+octants[bits].element;
   document.getElementById('demo-plan').innerHTML=plan.map(i=>'<tr><td>'+i.position+'</td><td><strong>'+esc(i.id)+'</strong><br>'+esc(i.title)+'</td><td>'+category(i.bits)+'</td><td>'+category(i.executionBits)+'</td><td>'+i.impact+'</td><td>'+i.ease+'</td><td>'+esc(i.depends.join(', ')||'—')+'</td></tr>').join('');
+  const readyHigh=issues.filter(i=>i.independent&&i.impact>=6).length;
+  const largest=f.gems[0];
+  document.getElementById('initial-assessment').textContent=
+    'The baseline contains '+readyHigh+' ready high-impact issues. '+f.blockedImpact+' of '+f.totalImpact+' Impact points are currently blocked'+(largest?', with '+largest.id+' reaching '+largest.unlockPower+' downstream Impact points.':'.')+' The low-value BUG-05 / BUG-09 chain also requires 17 estimated Cost points for 5 Impact points.';
   const metric=(value,label)=>'<div class="demo-metric"><strong>'+value+'</strong><span>'+label+'</span></div>';
   document.getElementById('demo-metrics').innerHTML=metric(issues.length,'Issues')+metric(issues.length-f.blocked.length,'Ready now')+metric(Math.round(100*f.blockedImpact/f.totalImpact)+'%','Blocked impact')+metric(f.gems.length,'Gems');
   const label=i=>'<strong>'+esc(i.id)+' · '+esc(i.title)+'</strong> <span class="small">('+i.element+' · plan #'+f.rank.get(i.id)+')</span>';
@@ -60,5 +64,21 @@ function renderDemoAnalysis(issues) {
     '<h3>Priority Reconsiderations</h3>'+
     (top?'<p>Review whether '+esc(top.id)+' should move earlier than some ready high-value work, given its downstream potential. The baseline intentionally prioritizes direct value.</p>':'')+
     list(lowChain)+
-    '<h3>Example engineering questions</h3><ul><li>BUG-03: could a targeted database contention mitigation unblock BUG-06 without a complete fix?</li><li>BUG-06: can its prerequisite be satisfied through a smaller intervention?</li><li>BUG-07: could a temporary safeguard prevent data loss before the root cause is fixed?</li></ul><p class="small">These are fictional teaching prompts, not verified technical remedies. Accept or reject them before creating a refined plan.</p>';
+    '<h3>Example engineering questions</h3><ul><li>BUG-03: could a targeted database contention mitigation unblock BUG-06 without a complete fix?</li><li>BUG-06: can its prerequisite be satisfied through a smaller intervention?</li><li>BUG-07: could a temporary safeguard prevent data loss before the root cause is fixed?</li></ul><p class="small">These are fictional teaching prompts, not verified technical remedies. The scenario below assumes the interventions are accepted.</p>';
+}
+
+function renderRefinedPlan(original,refined) {
+  const baseline=proposedOrder(original), plan=proposedOrder(refined), esc=escapeHtml;
+  const rank=new Map(baseline.map(i=>[i.id,i.position]));
+  const category=bits=>renderTrigram(bits)+' '+octants[bits].element;
+  document.getElementById('refined-plan').innerHTML=plan.map(i=>{
+    const old=rank.get(i.id);
+    const change=old===undefined?'Split':old>i.position?'Earlier by '+(old-i.position):old<i.position?'Later by '+(i.position-old):'Unchanged';
+    return '<tr><td>'+i.position+'</td><td><strong>'+esc(i.id)+'</strong><br>'+esc(i.title)+'</td><td>'+category(i.bits)+'</td><td>'+category(i.executionBits)+'</td><td>'+i.impact+'</td><td>'+i.ease+'</td><td>'+esc(i.depends.join(', ')||'—')+'</td><td>'+change+'</td></tr>';
+  }).join('');
+  const costBefore=original.reduce((s,i)=>s+11-i.ease,0), costAfter=refined.reduce((s,i)=>s+11-i.ease,0);
+  const cumulativeCost=(p,id)=>p.slice(0,p.findIndex(i=>i.id===id)+1).reduce((s,i)=>s+11-i.ease,0);
+  const before=cumulativeCost(baseline,'BUG-06'), after=cumulativeCost(plan,'BUG-06');
+  document.getElementById('expected-improvement').textContent=
+    'The temporary data-loss safeguard is available at step '+plan.find(i=>i.id==='BUG-07A').position+', rather than waiting for the definitive fix. Payment idempotency is completed after '+after+' cumulative estimated Cost points instead of '+before+', without waiting for the full database fix. Active scope falls from '+costBefore+' to '+costAfter+' estimated Cost points, including deferred work and the added containment effort; this is a scenario comparison, not a measured saving.';
 }
