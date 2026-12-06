@@ -58,6 +58,8 @@
     .cost-track .category-bar > div { min-width:0; flex-basis:0 !important; }
     .category-bar > div { display:flex; align-items:center; justify-content:center; border:1px solid; border-radius:4px; min-width:18px; font-size:13px; font-weight:600; }
     .gem-row { display:flex; align-items:center; gap:12px; padding:8px 0; border-top:1px solid #e2e8f0; font-size:14px; }
+    .deferral-row { align-items:flex-start; }
+    .deferral-row p { margin:6px 0; }
     .diagnostic-gem { width:64px; height:64px; flex:none; }
     .gem-comparison { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
     .gem-comparison > div { border:1px solid var(--border); border-radius:12px; padding:12px; text-align:center; }
@@ -126,8 +128,8 @@
       <p>BUG-06 now depends on BUG-03A instead of BUG-03B. The definitive data-loss fix still depends on BUG-03B, BUG-06 and its own safeguard. These are scenario assumptions, not verified engineering conclusions.</p>
       <h3>Revised Execution Order</h3>
       <div class="table-scroll"><table><thead><tr><th>#</th><th>Issue</th><th>Initial category</th><th>At execution</th><th>Impact</th><th>Ease</th><th>Prerequisites</th><th>Change</th></tr></thead><tbody id="refined-plan"></tbody></table></div>
-      <h3>Deferrable Work</h3><p><strong>BUG-05</strong> · Legacy export rewrite and <strong>BUG-09</strong> · Obsolete report migration remain in the revised order. Their low estimated return makes them candidates for optional deferral, subject to mandatory requirements and developer approval.</p>
       <h3>Category Distribution</h3><div id="refined-distribution"></div><h3>Cost Distribution</h3><div id="cost-comparison"></div>
+      <h3>Deferral Opportunities</h3><div id="deferral-opportunities"></div>
       <h3>Gem Transformation</h3><div id="gem-transformation"></div>
       <h3>Expected Improvement</h3><p id="expected-improvement"></p>
       <p class="small">Scenario sources: <a href="demo/issues.md">original issues</a> · <a href="demo/dependencies.md">original dependencies</a> · <a href="demo/refined/issues.md">refined issues</a> · <a href="demo/refined/dependencies.md">refined dependencies</a>. Impact scores of split outcomes are not additive measures of realized benefit.</p>
@@ -143,7 +145,7 @@
   </div></div>
 </div>
 <script src="bagraph-picking.js?v=36b346f38f8f"></script>
-<script src="demo-analysis.js?v=4d9f6a933e77"></script>
+<script src="demo-analysis.js?v=63fc08077224"></script>
 <script src="bagraph.js?v=d941e7f365d8"></script>
 </body>
 </html>
