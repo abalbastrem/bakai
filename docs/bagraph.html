@@ -47,6 +47,11 @@
     .demo-section p { line-height:1.55; }
     .distribution-label { font-weight:600; font-size:13px; margin:14px 0 6px; }
     .category-bar { display:flex; gap:3px; height:30px; }
+    .cost-track { background:#f1f5f9; border-radius:4px; }
+    .cost-track .category-bar { box-sizing:border-box; }
+    .cost-track .category-bar > div { min-width:0; flex-basis:0 !important; }
+    .cost-breakdown { max-width:620px; margin:12px 0; }
+    .cost-breakdown td:last-child { text-align:right; font-variant-numeric:tabular-nums; }
     .category-bar > div { display:flex; align-items:center; justify-content:center; border:1px solid; border-radius:4px; min-width:18px; font-size:13px; font-weight:600; }
     .category-counts { display:flex; flex-wrap:wrap; gap:8px 14px; margin:8px 0 16px; font-size:12px; color:var(--muted); }
     .category-counts span { display:inline-flex; align-items:center; gap:5px; }
@@ -103,13 +108,13 @@
       <h2>Proposed Order</h2>
       <p class="small">A baseline execution plan, not an optimal schedule. At each simulated step, choose a ready issue by category (Heaven, Fire, Lightning, Fog), then Impact descending, Ease descending and ID. Completing a prerequisite can change the next issue's category. The plan is stable until explicitly regenerated.</p>
       <div class="table-scroll"><table><thead><tr><th>#</th><th>Issue</th><th>Initial category</th><th>At execution</th><th>Impact</th><th>Ease</th><th>Prerequisites</th></tr></thead><tbody id="demo-plan"></tbody></table></div>
-      <h3>Initial Assessment</h3><div id="initial-distribution"></div><p id="initial-assessment"></p>
+      <h3>Initial Assessment</h3><div id="initial-distribution"></div><div id="initial-cost"></div><p id="initial-assessment"></p>
     </div></section>
     <section class="panel demo-section"><div class="panel-inner">
       <h2>Structural Diagnosis</h2>
       <p class="small">Review blocked value, enabling work, containment opportunities and the baseline order before committing to a refined plan. Findings span all categories.</p>
       <div class="demo-metrics" id="demo-metrics"></div>
-      <h3>Gem Analysis</h3><p class="small">Gem color identifies its octant; size reflects Unlocking Power. Dependency Burden indicates the effort required to reach blocked enabling work.</p><div id="gem-analysis"></div>
+      <h3>Gem Analysis</h3><p class="small">Gem color identifies its octant; size reflects Unlocking Power. Cost is the effort to resolve the Gem itself; Dependency Burden is the prerequisite effort required to reach it.</p><div id="gem-analysis"></div>
       <div id="demo-diagnosis"></div>
     </div></section>
     <section class="panel demo-section"><div class="panel-inner">
@@ -121,7 +126,7 @@
       <h3>Revised Execution Order</h3>
       <div class="table-scroll"><table><thead><tr><th>#</th><th>Issue</th><th>Initial category</th><th>At execution</th><th>Impact</th><th>Ease</th><th>Prerequisites</th><th>Change</th></tr></thead><tbody id="refined-plan"></tbody></table></div>
       <h3>Deferred Work</h3><p><strong>BUG-05</strong> · Legacy export rewrite and <strong>BUG-09</strong> · Obsolete report migration remain unresolved and outside the active plan, assuming no mandatory requirements.</p>
-      <h3>Expected Improvement</h3><div id="refined-distribution"></div><p id="expected-improvement"></p>
+      <h3>Expected Improvement</h3><div id="refined-distribution"></div><h3>Cost Distribution</h3><div id="cost-comparison"></div><p id="expected-improvement"></p>
       <h3>Gem Transformation</h3><div id="gem-transformation"></div>
       <p class="small">Scenario sources: <a href="demo/issues.md">original issues</a> · <a href="demo/dependencies.md">original dependencies</a> · <a href="demo/refined/issues.md">refined issues</a> · <a href="demo/refined/dependencies.md">refined dependencies</a>. Impact scores of split outcomes are not additive measures of realized benefit.</p>
     </div></section>
@@ -136,7 +141,7 @@
   </div></div>
 </div>
 <script src="bagraph-picking.js?v=36b346f38f8f"></script>
-<script src="demo-analysis.js?v=e2114b02aea6"></script>
+<script src="demo-analysis.js?v=ca1cc64c85e2"></script>
 <script src="bagraph.js?v=831a5e703ab0"></script>
 </body>
 </html>
