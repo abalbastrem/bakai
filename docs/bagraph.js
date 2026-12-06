@@ -396,7 +396,26 @@ async function main() {
       document.title='Backlog Demo · Bakai';
       document.getElementById('issue-source').href='demo/issues.md';
       document.getElementById('dependency-source').href='demo/dependencies.md';
-      renderDemoAnalysis(issues);
+      const [refinedIssues,refinedDependencies]=await Promise.all([fetchText('demo/refined/issues.md'),fetchText('demo/refined/dependencies.md')]);
+      const refined=classifyIssues(parseIssues(refinedIssues),parseDependencies(refinedDependencies),octants);
+      renderDemoAnalysis(issues,refined);
+      renderRefinedPlan(issues,refined);
+      document.getElementById('working-issues').hidden=true;
+      const view=document.getElementById('demo-view');
+      view.hidden=false;
+      const refinedView=new URLSearchParams(location.search).get('view')==='refined';
+      document.getElementById('backlog-view').value=refinedView?'refined':'original';
+      document.getElementById('backlog-view').addEventListener('change',event=>{
+        const url=new URL(location.href);
+        if(event.target.value==='refined')url.searchParams.set('view','refined');
+        else url.searchParams.delete('view');
+        location.href=url.href;
+      });
+      if(refinedView) {
+        await renderPlot(refined);
+        status.textContent='Showing refined scenario · '+refined.length+' active issues. Two original issues deferred.';
+        return;
+      }
     }
     await renderPlot(issues);
     status.textContent='Loaded '+issues.length+(demo?' fictional demo issues.':' issues from Markdown.');
