@@ -49,6 +49,7 @@
     .category-bar { display:flex; gap:3px; height:30px; }
     .cost-track { background:#f1f5f9; border-radius:4px; }
     .cost-track .category-bar { box-sizing:border-box; gap:0; }
+    .deferrable-label { font-style:italic; }
     .deferrable-segment { background-image:repeating-linear-gradient(135deg,transparent 0,transparent 4px,rgba(255,255,255,.65) 4px,rgba(255,255,255,.65) 6px); }
     .deferrable-segment span { background:rgba(255,255,255,.9); color:#172033; border-radius:3px; padding:0 3px; }
     .scope-labels { display:flex; margin-top:5px; font-size:12px; color:var(--muted); text-align:center; }
@@ -119,13 +120,13 @@
     </div></section>
     <section class="panel demo-section"><div class="panel-inner">
       <h2>Refined Plan</h2>
-      <p class="small">Hypothetical scenario: accepted containment interventions, revised dependencies and deferred low-return work. Scores are illustrative. No original issue is marked resolved.</p>
+      <p class="small">Hypothetical scenario: accepted containment interventions and revised dependencies, with optional deferral of low-return work. Scores are illustrative. No original issue is marked resolved.</p>
       <h3>Backlog Transformations</h3>
       <div class="demo-metrics"><div class="demo-metric"><strong>BUG-03 →</strong><span>BUG-03A · Targeted mitigation (Impact 10, Ease 8)</span><span>BUG-03B · Definitive fix (Impact 8, Ease 3)</span></div><div class="demo-metric"><strong>BUG-07 →</strong><span>BUG-07A · Temporary safeguard (Impact 10, Ease 10)</span><span>BUG-07B · Definitive fix (Impact 10, Ease 2)</span></div></div>
       <p>BUG-06 now depends on BUG-03A instead of BUG-03B. The definitive data-loss fix still depends on BUG-03B, BUG-06 and its own safeguard. These are scenario assumptions, not verified engineering conclusions.</p>
       <h3>Revised Execution Order</h3>
       <div class="table-scroll"><table><thead><tr><th>#</th><th>Issue</th><th>Initial category</th><th>At execution</th><th>Impact</th><th>Ease</th><th>Prerequisites</th><th>Change</th></tr></thead><tbody id="refined-plan"></tbody></table></div>
-      <h3>Deferred Work</h3><p><strong>BUG-05</strong> · Legacy export rewrite and <strong>BUG-09</strong> · Obsolete report migration remain unresolved and outside the active plan, assuming no mandatory requirements.</p>
+      <h3>Deferrable Work</h3><p><strong>BUG-05</strong> · Legacy export rewrite and <strong>BUG-09</strong> · Obsolete report migration remain in the revised order. Their low estimated return makes them candidates for optional deferral, subject to mandatory requirements and developer approval.</p>
       <h3>Category Distribution</h3><div id="refined-distribution"></div><h3>Cost Distribution</h3><div id="cost-comparison"></div>
       <h3>Gem Transformation</h3><div id="gem-transformation"></div>
       <h3>Expected Improvement</h3><p id="expected-improvement"></p>
@@ -142,7 +143,7 @@
   </div></div>
 </div>
 <script src="bagraph-picking.js?v=36b346f38f8f"></script>
-<script src="demo-analysis.js?v=6aa3f0d2de05"></script>
-<script src="bagraph.js?v=831a5e703ab0"></script>
+<script src="demo-analysis.js?v=b227bc8ed392"></script>
+<script src="bagraph.js?v=d941e7f365d8"></script>
 </body>
 </html>
