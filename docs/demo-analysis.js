@@ -120,6 +120,29 @@ function renderDemoAnalysis(issues,refined) {
     '<h3>Example engineering questions</h3><ul><li>BUG-03: could a targeted database contention mitigation unblock BUG-06 without a complete fix?</li><li>BUG-06: can its prerequisite be satisfied through a smaller intervention?</li><li>BUG-07: could a temporary safeguard prevent data loss before the root cause is fixed?</li></ul><p class="small">These are fictional teaching prompts, not verified technical remedies. The scenario below assumes the interventions are accepted.</p>';
 }
 
+function renderDeferralOpportunities(issues) {
+  const details={
+    'BUG-05': {
+      purpose:'Rewrites the legacy export implementation and enables the subsequent report migration.',
+      tradeoff:'The legacy implementation remains in place, retaining its existing maintenance burden and blocking BUG-09.'
+    },
+    'BUG-09': {
+      purpose:'Migrates obsolete reports to a newer implementation.',
+      tradeoff:'Obsolete reports remain on the legacy system, postponing the associated modernization benefits.'
+    }
+  };
+  const esc=escapeHtml;
+  const totalCost=issues.reduce((s,i)=>s+11-i.ease,0);
+  const totalImpact=issues.reduce((s,i)=>s+i.impact,0);
+  document.getElementById('deferral-opportunities').innerHTML=issues.map(i=>{
+    const d=details[i.id];
+    const icon=i.unlockCount>0?gemIcon(i):'<svg class="diagnostic-gem" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="9" fill="#79B846" stroke="#C1E68B" stroke-width="2"/></svg>';
+    return '<div class="gem-row deferral-row">'+icon+'<div><strong>'+esc(i.id)+' · '+esc(i.title)+'</strong><div class="small">'+esc(i.element)+' · Impact '+i.impact+' · Cost '+(11-i.ease)+' · '+(i.unlockCount>0?'Unlocking Power '+i.unlockPower:'Dependency Burden '+i.dependencyBurden)+'</div><p>'+esc(d.purpose)+'</p><p><strong>Deferral trade-off:</strong> '+esc(d.tradeoff)+'</p></div></div>';
+  }).join('')+
+  '<p><strong>Combined trade-off:</strong> '+totalCost+' Cost points deferred in exchange for postponing '+totalImpact+' Impact points. Consider deferring the chain together unless maintenance, compatibility or business requirements justify its completion. Both issues remain in the refined execution order until the developer decides otherwise.</p>'+
+  '<p class="small">Functional consequences are illustrative assumptions based on the fictional issue titles, not verified system behavior.</p>';
+}
+
 function renderRefinedPlan(original,refined) {
   const baseline=proposedOrder(original), plan=proposedOrder(refined), esc=escapeHtml;
   const rank=new Map(baseline.map(i=>[i.id,i.position]));
@@ -134,6 +157,7 @@ function renderRefinedPlan(original,refined) {
   const cumulativeCost=(p,id)=>p.slice(0,p.findIndex(i=>i.id===id)+1).reduce((s,i)=>s+11-i.ease,0);
   const before=cumulativeCost(baseline,'BUG-06'), after=cumulativeCost(plan,'BUG-06');
   const deferrable=refined.filter(i=>demoDeferrableIds.has(i.id));
+  renderDeferralOpportunities(deferrable);
   document.getElementById('refined-distribution').innerHTML=distributionMarkup(original,'Original Backlog',[],Math.max(original.length,refined.length))+distributionMarkup(refined,'Refined Backlog',deferrable,Math.max(original.length,refined.length));
   const fullCost=costAfter;
   const scenarioDelta=fullCost-costBefore;
