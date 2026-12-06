@@ -56,6 +56,8 @@ Click an issue in Bagraph to inspect its real upstream and downstream edges, inc
 
 ### Structural diagnosis
 
+The [Backlog Demo](./bagraph.html?demo=1) illustrates a four-stage workflow: Classification → Proposed Order → Structural Diagnosis → Refined Plan. The baseline simulates completion of ready issues in category order, breaking ties by Impact, Ease and ID. Diagnosis reviews blocked enabling value across all categories, potential containment interventions, structural warnings and priority reconsiderations. Findings are invitations to investigate, not automatic changes to dependencies or the plan. The demo has separate Markdown inputs in `demo/`; the working backlog remains unchanged.
+
 Bakai supports classification, prioritization and structural diagnosis. Gem size represents downstream potential; depth represents the upstream barrier. Large deep gems warrant investigation for excessive coupling, long prerequisite chains, cross-team bottlenecks or poor work decomposition. These are signals, not proof of architectural defects. Removing dependencies or splitting work can make value more accessible; a large gem does not automatically outrank a high-impact orb. Recompute both metrics after changes to the graph.
 
 Bagraph computes these metrics and the octant from the Markdown data at page load. The issue table and point markers are generated from the same computed records. The two static SVGs illustrate the method and its category definitions, not a particular issue dataset.
