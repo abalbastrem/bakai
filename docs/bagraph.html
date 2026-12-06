@@ -57,6 +57,7 @@
   <h1>Bagraph · Bakai</h1>
   <p class="sub">Axes: <strong>Independence</strong>, <strong>Impact</strong>, <strong>Ease</strong>. Octants are slightly separated for visual clarity, with transparent volumes and colored corner accents. Independent issues sit at the top; dependent issues descend according to Dependency Burden.</p>
   <p class="small"><a href="bagraph.html">Working backlog</a> · <a href="bagraph.html?demo=1">Backlog Demo</a></p>
+  <div id="demo-view" hidden style="margin:12px 0"><label for="backlog-view"><strong>Backlog view</strong></label> <select id="backlog-view" style="padding:6px 10px;border:1px solid #cbd5e1;border-radius:6px;background:#fff"><option value="original">Original Backlog</option><option value="refined">Refined Backlog</option></select><p class="small">Switch between the original and hypothetical refined terrain. The analysis below compares both scenarios.</p></div>
   <p id="data-status" role="status">Loading issue data…</p>
   <div class="grid">
     <div class="panel"><div id="plot"></div></div>
@@ -88,6 +89,7 @@
       <h2>Proposed Order</h2>
       <p class="small">A baseline execution plan, not an optimal schedule. At each simulated step, choose a ready issue by category (Heaven, Fire, Lightning, Fog), then Impact descending, Ease descending and ID. Completing a prerequisite can change the next issue's category. The plan is stable until explicitly regenerated.</p>
       <div class="table-scroll"><table><thead><tr><th>#</th><th>Issue</th><th>Initial category</th><th>At execution</th><th>Impact</th><th>Ease</th><th>Prerequisites</th></tr></thead><tbody id="demo-plan"></tbody></table></div>
+      <h3>Initial Assessment</h3><p id="initial-assessment"></p>
     </div></section>
     <section class="panel demo-section"><div class="panel-inner">
       <h2>Structural Diagnosis</h2>
@@ -95,8 +97,20 @@
       <div class="demo-metrics" id="demo-metrics"></div>
       <div id="demo-diagnosis"></div>
     </div></section>
+    <section class="panel demo-section"><div class="panel-inner">
+      <h2>Refined Plan</h2>
+      <p class="small">Hypothetical scenario: accepted containment interventions, revised dependencies and deferred low-return work. Scores are illustrative. No original issue is marked resolved.</p>
+      <h3>Backlog Transformations</h3>
+      <div class="demo-metrics"><div class="demo-metric"><strong>BUG-03 →</strong><span>BUG-03A · Targeted mitigation (Impact 10, Ease 8)</span><span>BUG-03B · Definitive fix (Impact 8, Ease 3)</span></div><div class="demo-metric"><strong>BUG-07 →</strong><span>BUG-07A · Temporary safeguard (Impact 10, Ease 10)</span><span>BUG-07B · Definitive fix (Impact 10, Ease 2)</span></div></div>
+      <p>BUG-06 now depends on BUG-03A instead of BUG-03B. The definitive data-loss fix still depends on BUG-03B, BUG-06 and its own safeguard. These are scenario assumptions, not verified engineering conclusions.</p>
+      <h3>Revised Execution Order</h3>
+      <div class="table-scroll"><table><thead><tr><th>#</th><th>Issue</th><th>Initial category</th><th>At execution</th><th>Impact</th><th>Ease</th><th>Prerequisites</th><th>Change</th></tr></thead><tbody id="refined-plan"></tbody></table></div>
+      <h3>Deferred Work</h3><p><strong>BUG-05</strong> · Legacy export rewrite and <strong>BUG-09</strong> · Obsolete report migration remain unresolved and outside the active plan, assuming no mandatory requirements.</p>
+      <h3>Expected Improvement</h3><p id="expected-improvement"></p>
+      <p class="small">Scenario sources: <a href="demo/issues.md">original issues</a> · <a href="demo/dependencies.md">original dependencies</a> · <a href="demo/refined/issues.md">refined issues</a> · <a href="demo/refined/dependencies.md">refined dependencies</a>. Impact scores of split outcomes are not additive measures of realized benefit.</p>
+    </div></section>
   </div>
-  <div class="panel" style="margin-top:20px;"><div class="panel-inner">
+  <div id="working-issues" class="panel" style="margin-top:20px;"><div class="panel-inner">
     <h3 style="margin:0 0 10px;">Issues</h3>
     <table>
       <thead><tr><th>ID</th><th>Issue</th><th>Octant</th><th>Independent</th><th>Impact</th><th>Ease</th><th>Unlocks</th></tr></thead>
@@ -106,7 +120,7 @@
   </div></div>
 </div>
 <script src="bagraph-picking.js?v=36b346f38f8f"></script>
-<script src="demo-analysis.js?v=3fac2ad9fade"></script>
-<script src="bagraph.js?v=4e2b10fc294c"></script>
+<script src="demo-analysis.js?v=10ca9af93514"></script>
+<script src="bagraph.js?v=831a5e703ab0"></script>
 </body>
 </html>
