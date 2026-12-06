@@ -413,7 +413,7 @@ async function main() {
       });
       if(refinedView) {
         await renderPlot(refined);
-        status.textContent='Showing refined scenario · '+refined.length+' active issues. Two original issues deferred.';
+        status.textContent='Showing refined scenario · '+refined.length+' issues. BUG-05 and BUG-09 are deferrable, not excluded.';
         return;
       }
     }
