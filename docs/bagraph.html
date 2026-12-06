@@ -36,6 +36,16 @@
     .point-icon svg { overflow:visible; }
     .small { font-size:12px; color:var(--soft); }
     .note { margin-top:12px; padding:12px; background:#f8fafc; border:1px dashed var(--border); border-radius:12px; font-size:13px; color:var(--muted); }
+    .demo-metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:12px; margin:16px 0; }
+    .demo-metric { border:1px solid var(--border); border-radius:10px; padding:12px; display:flex; flex-direction:column; }
+    .demo-metric strong { font-size:26px; }
+    .demo-metric span { font-size:12px; color:var(--muted); }
+    .demo-section { margin-top:20px; }
+    .demo-section h2 { margin:0 0 8px; font-size:21px; }
+    .demo-section h3 { font-size:16px; margin-top:22px; }
+    .demo-section li { margin:8px 0; line-height:1.55; }
+    .demo-section p { line-height:1.55; }
+    .table-scroll { overflow-x:auto; }
     table { width:100%; border-collapse:collapse; font-size:13px; }
     th,td { padding:8px 8px; text-align:left; border-top:1px solid #e2e8f0; vertical-align:top; }
     th { color:var(--soft); font-weight:600; font-size:12px; letter-spacing:.02em; text-transform:uppercase; }
@@ -46,6 +56,7 @@
 <div class="wrap">
   <h1>Bagraph · Bakai</h1>
   <p class="sub">Axes: <strong>Independence</strong>, <strong>Impact</strong>, <strong>Ease</strong>. Octants are slightly separated for visual clarity, with transparent volumes and colored corner accents. Independent issues sit at the top; dependent issues descend according to Dependency Burden.</p>
+  <p class="small"><a href="bagraph.html">Working backlog</a> · <a href="bagraph.html?demo=1">Backlog Demo</a></p>
   <p id="data-status" role="status">Loading issue data…</p>
   <div class="grid">
     <div class="panel"><div id="plot"></div></div>
@@ -72,16 +83,30 @@
       <div class="note"><strong>Interpretation note.</strong> An issue in <em>Fog · Hidden Potential</em> can still deserve early attention if it unlocks important downstream work. Bakai classifies issues, but execution order still depends on the dependency graph.</div>
     </div></div>
   </div>
+  <div id="demo-analysis" hidden>
+    <section class="panel demo-section"><div class="panel-inner">
+      <h2>Proposed Order</h2>
+      <p class="small">A baseline execution plan, not an optimal schedule. At each simulated step, choose a ready issue by category (Heaven, Fire, Lightning, Fog), then Impact descending, Ease descending and ID. Completing a prerequisite can change the next issue's category. The plan is stable until explicitly regenerated.</p>
+      <div class="table-scroll"><table><thead><tr><th>#</th><th>Issue</th><th>Initial category</th><th>At execution</th><th>Impact</th><th>Ease</th><th>Prerequisites</th></tr></thead><tbody id="demo-plan"></tbody></table></div>
+    </div></section>
+    <section class="panel demo-section"><div class="panel-inner">
+      <h2>Structural Diagnosis</h2>
+      <p class="small">Review blocked value, enabling work, containment opportunities and the baseline order before committing to a refined plan. Findings span all categories.</p>
+      <div class="demo-metrics" id="demo-metrics"></div>
+      <div id="demo-diagnosis"></div>
+    </div></section>
+  </div>
   <div class="panel" style="margin-top:20px;"><div class="panel-inner">
     <h3 style="margin:0 0 10px;">Issues</h3>
     <table>
       <thead><tr><th>ID</th><th>Issue</th><th>Octant</th><th>Independent</th><th>Impact</th><th>Ease</th><th>Unlocks</th></tr></thead>
       <tbody id="issue-rows"></tbody>
     </table>
-    <p class="small" style="margin-top:12px;">Data sources: <a href="data/issues.md">issues.md</a> and <a href="data/dependencies.md">dependencies.md</a>. Serve over HTTP or use GitHub Pages. Plotly requires Internet access. The category SVGs describe the method independently of the dataset.</p>
+    <p class="small" style="margin-top:12px;">Data sources: <a id="issue-source" href="data/issues.md">issues.md</a> and <a id="dependency-source" href="data/dependencies.md">dependencies.md</a>. Serve over HTTP or use GitHub Pages. Plotly requires Internet access. The category SVGs describe the method independently of the dataset.</p>
   </div></div>
 </div>
 <script src="bagraph-picking.js?v=36b346f38f8f"></script>
-<script src="bagraph.js?v=96691b3e7f5f"></script>
+<script src="demo-analysis.js?v=3fac2ad9fade"></script>
+<script src="bagraph.js?v=4e2b10fc294c"></script>
 </body>
 </html>
