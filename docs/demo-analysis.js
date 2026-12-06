@@ -71,11 +71,31 @@ function renderGemAnalysis(issues,refined) {
   document.getElementById('gem-analysis').innerHTML=gems.map(i=>
     '<div class="gem-row">'+gemIcon(i)+'<div><strong>'+esc(i.id)+' · '+i.element+'</strong><div>'+esc(i.title)+'</div><div class="small">Unlocking Power: '+i.unlockPower+' · Cost: '+(11-i.ease)+' · Dependency Burden: '+i.dependencyBurden+'</div><div class="small">'+(!i.independent?'Trapped enabling value — inspect upstream barriers.':i.ease<6&&i.impact>=6?'Costly enabling work — investigate earlier access to downstream value.':'Review downstream benefit against effort.')+'</div></div></div>'
   ).join('');
-  const original=issues.find(i=>i.id==='BUG-03'), oldWater=issues.find(i=>i.id==='BUG-06');
-  const mitigation=refined.find(i=>i.id==='BUG-03A'), newWater=refined.find(i=>i.id==='BUG-06');
-  const node=i=>'<div class="gem-node">'+gemIcon(i)+'<strong>'+esc(i.id)+' · '+i.element+'</strong><span>Power '+i.unlockPower+' · Burden '+i.dependencyBurden+'</span><span>Own Cost '+(11-i.ease)+'</span></div>';
-  if(original&&oldWater&&mitigation&&newWater) {
-    document.getElementById('gem-transformation').innerHTML='<div class="gem-comparison"><div><h4>Original</h4>'+node(original)+'<div class="gem-connector"></div>'+node(oldWater)+'</div><div><h4>Refined</h4>'+node(mitigation)+'<div class="gem-connector"></div>'+node(newWater)+'</div></div><p class="small">Selected prerequisite path, not the complete network. BUG-06 remains a Water Gem initially, but its Dependency Burden falls from '+oldWater.dependencyBurden+' to '+newWater.dependencyBurden+'. It becomes Heaven after its new prerequisite is resolved. Gem sizes use the Bagraph marker-size rule; split outcome scores are illustrative, so total Unlocking Power is not directly comparable as realized value.</p>';
+  renderBacklogTransformation(issues,refined);
+}
+
+function transformationIcon(i) {
+  if(i.unlockCount>0)return gemIcon(i);
+  const style=orbStyles[i.bits];
+  return '<svg class="diagnostic-gem" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="'+i.markerSize/2+'" fill="'+style.fill+'" stroke="'+style.edge+'" stroke-width="2"/></svg>';
+}
+function transformationNode(i,role) {
+  return '<div class="gem-node">'+transformationIcon(i)+'<strong>'+escapeHtml(i.id)+' · '+escapeHtml(i.element)+' '+(i.unlockCount>0?'Gem':'Orb')+'</strong><span>'+escapeHtml(role)+'</span><span>Cost '+(11-i.ease)+' · Power '+i.unlockPower+' · Burden '+i.dependencyBurden+'</span></div>';
+}
+function renderBacklogTransformation(original,refined) {
+  const splits=[
+    {id:'BUG-03',parts:[['BUG-03A','Containment'],['BUG-03B','Root fix']],note:'The containment takes over the prerequisite for payment idempotency; the definitive database fix still enables the definitive data-loss fix.'},
+    {id:'BUG-07',parts:[['BUG-07A','Temporary safeguard'],['BUG-07B','Definitive fix']],note:'The independent safeguard becomes a Gem because it is a prerequisite of the definitive fix, which remains an Orb.'}
+  ];
+  document.getElementById('split-transformation').innerHTML=splits.map(s=>{
+    const parent=original.find(i=>i.id===s.id), parts=s.parts.map(([id,role])=>[refined.find(i=>i.id===id),role]);
+    if(!parent||parts.some(([i])=>!i))return '';
+    return '<div class="split-example"><div class="split-parent">'+transformationNode(parent,'Original issue')+'</div><div class="split-branch" aria-hidden="true"></div><div class="split-children">'+parts.map(([i,role])=>transformationNode(i,role)).join('')+'</div><p class="small">'+escapeHtml(s.note)+'</p></div>';
+  }).join('');
+  const oldWater=original.find(i=>i.id==='BUG-06'),newWater=refined.find(i=>i.id==='BUG-06');
+  const oldPrerequisite=original.find(i=>i.id==='BUG-03'),newPrerequisite=refined.find(i=>i.id==='BUG-03A');
+  if(oldWater&&newWater&&oldPrerequisite&&newPrerequisite) {
+    document.getElementById('gem-transformation').innerHTML='<div class="gem-comparison"><div><h4>Original</h4>'+transformationNode(oldPrerequisite,'Prerequisite')+'<div class="gem-connector"></div>'+transformationNode(oldWater,'Payment idempotency')+'</div><div><h4>Refined</h4>'+transformationNode(newPrerequisite,'Prerequisite')+'<div class="gem-connector"></div>'+transformationNode(newWater,'Payment idempotency')+'</div></div><p class="small">BUG-06 remains a Water Gem initially, retaining Unlocking Power '+newWater.unlockPower+' while its Dependency Burden falls from '+oldWater.dependencyBurden+' to '+newWater.dependencyBurden+'. It becomes Heaven after its new prerequisite is resolved. This is a selected dependency path, not the full network.</p>';
   }
 }
 
