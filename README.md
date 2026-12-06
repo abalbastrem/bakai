@@ -42,6 +42,10 @@ Reclassify both resulting issues and update their dependencies.
 
 Click an issue in Bagraph to reveal its upstream (purple) and downstream (teal) dependency network and inspect its details in the sidebar. Click again or use Clear to reset.
 
+## Backlog Demo
+
+[Open the interactive Backlog Demo](https://abalbastrem.github.io/bakai/bagraph.html?demo=1&v=50f34f0ba5a8). The teaching dataset is separate from the working backlog in `docs/demo/`. It illustrates classification, a dependency-respecting baseline Proposed Order, and Structural Diagnosis: Containment Opportunities, Structural Warnings and Priority Reconsiderations. The baseline uses ready category, Impact, Ease and ID as tie-breakers. It is not an optimized schedule. Findings identify blocked value and enabling work across all categories, not just Swamp. Engineering decisions remain with the developer.
+
 ## Bagraph data sources
 
 - [Issues](docs/data/issues.md): edit the Markdown table (ID, Title, Impact, Ease).
