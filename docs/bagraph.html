@@ -66,6 +66,13 @@
     .gem-comparison h4 { margin:0 0 8px; }
     .gem-node { display:flex; align-items:center; flex-direction:column; font-size:13px; overflow-wrap:anywhere; }
     .gem-node span { font-size:12px; color:var(--muted); }
+    .split-example { border:1px solid var(--border); border-radius:12px; padding:12px; min-width:0; text-align:center; }
+    .split-examples { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+    .split-parent { display:flex; justify-content:center; }
+    .split-branch { width:50%; height:24px; margin:4px auto 0; border-top:2px solid #94a3b8; border-left:2px solid #94a3b8; border-right:2px solid #94a3b8; position:relative; border-radius:5px 5px 0 0; }
+    .split-branch::before { content:''; position:absolute; width:2px; height:12px; background:#94a3b8; left:50%; top:-12px; }
+    .split-children { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+    @media(max-width:720px) { .split-examples { grid-template-columns:1fr; } }
     .gem-connector { height:26px; width:2px; background:#0D9488; margin:6px auto; }
     .table-scroll { overflow-x:auto; }
     table { width:100%; border-collapse:collapse; font-size:13px; }
@@ -130,7 +137,9 @@
       <div class="table-scroll"><table><thead><tr><th>#</th><th>Issue</th><th>Initial category</th><th>At execution</th><th>Impact</th><th>Ease</th><th>Prerequisites</th><th>Change</th></tr></thead><tbody id="refined-plan"></tbody></table></div>
       <h3>Category Distribution</h3><div id="refined-distribution"></div><h3>Cost Distribution</h3><div id="cost-comparison"></div>
       <h3>Deferral Opportunities</h3><div id="deferral-opportunities"></div>
-      <h3>Gem Transformation</h3><div id="gem-transformation"></div>
+      <h3>Backlog Transformation</h3>
+      <h4>Splitting</h4><p class="small">Each branch shows the resulting issues, not dependency edges. Gems and Orbs are determined by the revised dependency graph.</p><div id="split-transformation" class="split-examples"></div>
+      <h4>Gem Accessibility</h4><div id="gem-transformation"></div>
       <h3>Expected Improvement</h3><p id="expected-improvement"></p>
       <p class="small">Scenario sources: <a href="demo/issues.md">original issues</a> · <a href="demo/dependencies.md">original dependencies</a> · <a href="demo/refined/issues.md">refined issues</a> · <a href="demo/refined/dependencies.md">refined dependencies</a>. Impact scores of split outcomes are not additive measures of realized benefit.</p>
     </div></section>
@@ -145,7 +154,7 @@
   </div></div>
 </div>
 <script src="bagraph-picking.js?v=36b346f38f8f"></script>
-<script src="demo-analysis.js?v=63fc08077224"></script>
+<script src="demo-analysis.js?v=658165a7add9"></script>
 <script src="bagraph.js?v=d941e7f365d8"></script>
 </body>
 </html>
