@@ -386,11 +386,20 @@ async function main() {
   try {
     if(location.protocol==='file:') throw Error('Serve this directory over HTTP (for example, python -m http.server) or use GitHub Pages.');
     if(typeof Plotly==='undefined') throw Error('Plotly could not load. Check your Internet connection.');
-    const [issueText,dependencyText]=await Promise.all([fetchText('data/issues.md'),fetchText('data/dependencies.md')]);
+    const demo=new URLSearchParams(location.search).get('demo')==='1';
+    const base=demo?'demo':'data';
+    const [issueText,dependencyText]=await Promise.all([fetchText(base+'/issues.md'),fetchText(base+'/dependencies.md')]);
     const issues=classifyIssues(parseIssues(issueText),parseDependencies(dependencyText),octants);
     renderLegend(); renderTable(issues);
+    if(demo) {
+      document.querySelector('h1').textContent='Bagraph · Backlog Demo';
+      document.title='Backlog Demo · Bakai';
+      document.getElementById('issue-source').href='demo/issues.md';
+      document.getElementById('dependency-source').href='demo/dependencies.md';
+      renderDemoAnalysis(issues);
+    }
     await renderPlot(issues);
-    status.textContent='Loaded '+issues.length+' issues from Markdown.';
+    status.textContent='Loaded '+issues.length+(demo?' fictional demo issues.':' issues from Markdown.');
   } catch(error) {
     status.textContent='Bagraph: '+error.message;
     status.setAttribute('role','alert');
